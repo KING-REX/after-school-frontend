@@ -258,6 +258,20 @@
 						// console.log(this.lessons);
 					},
 
+					reset() {
+						this.lessons = [];
+						this.displayedLessons = [];
+						this.sortedLessons = [];
+						this.searchedLessons = [];
+						this.searchQuery = "";
+						this.cart = [];
+						this.shouldShowFilterDropdown = false;
+						// this.showPage = "lesson"; // so we don't return to the lesson page while the lessons are still fetching
+						this.name = "";
+						this.phone_num = "";
+						this.showSpinner = false;
+					},
+
 					submitSearch() {
 						// console.log("Calling submitSearch with query param:", this.searchQuery);
 						if (!this.searchQuery) {
@@ -496,7 +510,7 @@
 						}
 					},
 
-					checkoutCart() {
+					async checkoutCart() {
 						// TODO: Actually check out the cart (i.e. send requests to backend to create order, reduce slots, etc. and don't end with alerts lol)
 						this.showSpinner = true;
 						// Check out logic...
@@ -504,11 +518,14 @@
 						// 2. On completion, show order submitted page (instead of setTimeout)
 						// 3. Reset cart
 						// 4. Refetch lessons from backend
-						setTimeout(() => {
+						setTimeout(async () => {
 							// this.showSpinner = false;
 							this.showPage = "order_submitted";
-
+							this.reset();
+							await this.fetchLessons();
+							this.submitSearch(); // to search and sort newly fetched lessons based on existing search and sort params
 							setTimeout(() => {
+								// we won't need this setTimeout if we're doing everything in realtime. Just show lesson page after processes are all done
 								this.showPage = "lesson";
 							}, 3000);
 							// alert("Hahaha, checking out cart now...");
