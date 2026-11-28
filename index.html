@@ -30,7 +30,7 @@
 				</button>
 			</nav>
 			<div id="container" class="flex-1 flex flex-col justify-center items-center gap-y-10 w-[80vw] py-12">
-				<main v-if="!showCheckoutPage" class="flex flex-col gap-y-8 w-[80vw]">
+				<main v-if="showPage === 'lesson'" class="flex flex-col gap-y-8 w-[80vw]">
 					<div class="searchbar relative flex items-center gap-1">
 						<label for="search-input" class="absolute left-5 top-1/2 -translate-y-1/2">
 							<i class="fa fa-search fa-lg"></i>
@@ -115,7 +115,7 @@
 					</div>
 				</main>
 
-				<aside v-else class="flex flex-col gap-y-8 w-[80vw]">
+				<aside v-else-if="showPage === 'checkout'" class="flex flex-col gap-y-8 w-[80vw]">
 					<h1 class="text-2xl font-semibold">Cart:</h1>
 
 					<div id="cart" class="flex flex-col gap-y-6">
@@ -198,13 +198,22 @@
 							<label for="" class="font-semibold text-sm"></label><input type="text" class="px-6 py-4 rounded-xl border-1 outline-2" />
 						</div> -->
 							<button
+								type="button"
 								class="px-4 py-2 w-fit bg-blue-600 rounded-lg text-white cursor-pointer hover:bg-blue-500 disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
 								@click="checkoutCart"
 								:disabled="!canCheckoutCart">
-								Checkout
+								<span class="mr-2">Checkout</span>
+								<span v-if="showSpinner" class="spinner"> <i class="fa fa-circle-o-notch fa-spin"></i> </span>
 							</button>
 						</div>
 					</form>
+				</aside>
+
+				<aside v-else-if="showPage === 'order_submitted'" class="flex flex-col items-center gap-y-2">
+					<figure class="checked w-[30vw]">
+						<img src="images/order_submitted_icon.png" alt="Order Submitted Icon" class="w-full h-full" />
+					</figure>
+					<span class="content text-lg text-gray-500 font-semibold italic">Your order has been submitted!</span>
 				</aside>
 			</div>
 		</div>
@@ -227,9 +236,10 @@
 						sortBy: "none",
 						sortByOptions: ["subject", "location", "price", "slot_availability"],
 						shouldShowFilterDropdown: false,
-						showCheckoutPage: false,
+						showPage: "lesson",
 						name: "",
 						phone_num: "",
+						showSpinner: false,
 					};
 				},
 				methods: {
@@ -461,8 +471,8 @@
 
 						const indexToBeRemoved = this.cart.findIndex((cartItem) => cartItem.id === lesson.id);
 						this.cart.splice(indexToBeRemoved, 1);
-						if (!this.cart.length && this.showCheckoutPage) {
-							this.showCheckoutPage = false;
+						if (!this.cart.length && this.showPage === "checkout") {
+							this.showPage = "lesson";
 						}
 					},
 
@@ -481,19 +491,44 @@
 						this.searchedLessons = this.searchedLessons.map(modifyLessonFunction);
 
 						this.cart = this.cart.filter((cartItem) => cartItem.id !== lesson.id);
-						if (!this.cart.length && this.showCheckoutPage) {
-							this.showCheckoutPage = false;
+						if (!this.cart.length && this.showPage === "checkout") {
+							this.showPage = "lesson";
 						}
 					},
 
 					checkoutCart() {
-						alert("Hahaha, checking out cart now...");
-						this.showCheckoutPage = false;
 						// TODO: Actually check out the cart (i.e. send requests to backend to create order, reduce slots, etc. and don't end with alerts lol)
+						this.showSpinner = true;
+						// Check out logic...
+						// 1. Send requests to backend
+						// 2. On completion, show order submitted page (instead of setTimeout)
+						// 3. Reset cart
+						// 4. Refetch lessons from backend
+						setTimeout(() => {
+							// this.showSpinner = false;
+							this.showPage = "order_submitted";
+
+							setTimeout(() => {
+								this.showPage = "lesson";
+							}, 3000);
+							// alert("Hahaha, checking out cart now...");
+						}, 3000);
 					},
 
 					toggleCheckoutPage() {
-						this.showCheckoutPage = !this.showCheckoutPage;
+						switch (this.showPage) {
+							case "lesson":
+								this.showPage = "checkout";
+								break;
+							case "checkout":
+								this.showPage = "lesson";
+								break;
+							case "order_submitted":
+								console.log("Can't toggle order submitted page!");
+								break;
+							default:
+								console.log("Invalid page to toggle from!");
+						}
 					},
 				},
 				computed: {
