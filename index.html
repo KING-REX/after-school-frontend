@@ -203,9 +203,9 @@
 								type="button"
 								class="px-4 py-2 w-fit bg-blue-600 rounded-lg text-white cursor-pointer hover:bg-blue-500 disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
 								@click="checkoutCart"
-								:disabled="!canCheckoutCart">
+								:disabled="!canCheckoutCart || showCheckoutSpinner">
 								<span class="mr-2">Checkout</span>
-								<span v-if="showSpinner" class="spinner"> <i class="fa fa-circle-o-notch fa-spin"></i> </span>
+								<span v-if="showCheckoutSpinner" class="spinner"> <i class="fa fa-circle-o-notch fa-spin"></i> </span>
 							</button>
 						</div>
 					</form>
@@ -249,7 +249,7 @@
 						showPage: "lesson",
 						name: "",
 						phone_num: "",
-						showSpinner: false,
+						showCheckoutSpinner: false,
 						orderStatus: "none", // possible values: "none" | "success" | "failure"
 					};
 				},
@@ -315,7 +315,7 @@
 						// this.showPage = "lesson"; // so we don't return to the lesson page while the lessons are still fetching
 						this.name = "";
 						this.phone_num = "";
-						this.showSpinner = false;
+						this.showCheckoutSpinner = false;
 						this.orderStatus = "none";
 					},
 
@@ -567,7 +567,7 @@
 
 					async checkoutCart() {
 						// TODO: Actually check out the cart (i.e. send requests to backend to create order, reduce slots, etc. and don't end with alerts lol)
-						this.showSpinner = true;
+						this.showCheckoutSpinner = true;
 						// Check out logic...
 						// 1. Send requests to backend
 						const order = { name: this.name, phone_num: this.phone_num, slots_purchased_per_lesson: this.slotsPurchasedPerLesson };
@@ -583,7 +583,7 @@
 						// 3. Reset cart
 						// 4. Refetch lessons from backend
 						setTimeout(() => {
-							// this.showSpinner = false;
+							// this.showCheckoutSpinner = false;
 							this.showPage = "order_submitted";
 							setTimeout(async () => {
 								this.reset();
