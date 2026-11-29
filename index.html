@@ -85,31 +85,35 @@
 							<span class="ml-2">{{ sortDirection === 'asc' ? 'Ascending' : 'Descending' }}</span>
 						</button>
 					</div>
-
-					<div class="lessons-container grid grid-cols-4 gap-4 rounded-xl">
-						<div
-							v-for="lesson in displayedLessons"
-							class="lesson group relative top-0 flex flex-col w-fit rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
-							<div class="top bg-cyan-500 h-full">
-								<figure class="image relative w-full h-full overflow-hidden before:absolute before:inset-0 before:bg-black/35 before:z-10">
-									<img
-										:src="lesson.image.url"
-										:alt="lesson.image.alt"
-										class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
-								</figure>
-							</div>
-							<div class="bottom relative flex flex-col gap-2 px-5 py-5">
-								<h1 class="text-xl font-semibold">{{ lesson.subject }}</h1>
-								<p>{{ lesson.location }}</p>
-								<p>${{ lesson.price }}</p>
-								<p>{{ lesson.slots_available }} slots left</p>
-								<button
-									class="add-to-cart absolute bottom-4 right-4 px-3 py-2 border cursor-pointer rounded-lg duration-150 hover:border-blue-600 hover:bg-blue-600 hover:text-white disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
-									:disabled="lesson.slots_available <= 0"
-									@click="addToCart(lesson)">
-									<i class="fa fa-cart-plus fa-lg"></i>
-								</button>
-								<!-- <p>{{ lesson.price }}</p> -->
+					<div>
+						<div v-if="showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
+							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
+						</div>
+						<div v-else class="lessons-container grid grid-cols-4 gap-4 rounded-xl">
+							<div
+								v-for="lesson in displayedLessons"
+								class="lesson group relative top-0 flex flex-col w-fit rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
+								<div class="top bg-cyan-500 h-full">
+									<figure class="image relative w-full h-full overflow-hidden before:absolute before:inset-0 before:bg-black/35 before:z-10">
+										<img
+											:src="lesson.image.url"
+											:alt="lesson.image.alt"
+											class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+									</figure>
+								</div>
+								<div class="bottom relative flex flex-col gap-2 px-5 py-5">
+									<h1 class="text-xl font-semibold">{{ lesson.subject }}</h1>
+									<p>{{ lesson.location }}</p>
+									<p>${{ lesson.price }}</p>
+									<p>{{ lesson.slots_available }} slots left</p>
+									<button
+										class="add-to-cart absolute bottom-4 right-4 px-3 py-2 border cursor-pointer rounded-lg duration-150 hover:border-blue-600 hover:bg-blue-600 hover:text-white disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
+										:disabled="lesson.slots_available <= 0"
+										@click="addToCart(lesson)">
+										<i class="fa fa-cart-plus fa-lg"></i>
+									</button>
+									<!-- <p>{{ lesson.price }}</p> -->
+								</div>
 							</div>
 						</div>
 					</div>
@@ -251,24 +255,29 @@
 						phone_num: "",
 						showCheckoutSpinner: false,
 						orderStatus: "none", // possible values: "none" | "success" | "failure"
+						showFetchSpinner: false,
 					};
 				},
 				methods: {
 					async fetchLessons() {
-						const response = await fetch(BASE_URL + "/lessons", { method: "GET" });
-						const fetchedLessons = await response.json();
-						// console.log("Fetched lessons:");
-						// console.log(fetchedLessons);
-						this.lessons = [fetchedLessons[0], fetchedLessons[4], fetchedLessons[8], fetchedLessons[9]].map((lesson) => {
-							// console.log("Printing lesson");
-							// console.log(lesson);
-							return { ...lesson, image: { ...lesson.image, url: BASE_URL + lesson.image.url } };
-						});
-						this.displayedLessons = [...this.lessons];
-						this.sortedLessons = [...this.lessons];
-						this.searchedLessons = [...this.lessons];
-						// console.log("Lessons:");
-						// console.log(this.lessons);
+						this.showFetchSpinner = true;
+						await setTimeout(async () => {
+							const response = await fetch(BASE_URL + "/lessons", { method: "GET" });
+							const fetchedLessons = await response.json();
+							// console.log("Fetched lessons:");
+							// console.log(fetchedLessons);
+							this.lessons = [fetchedLessons[0], fetchedLessons[4], fetchedLessons[8], fetchedLessons[9]].map((lesson) => {
+								// console.log("Printing lesson");
+								// console.log(lesson);
+								return { ...lesson, image: { ...lesson.image, url: BASE_URL + lesson.image.url } };
+							});
+							this.displayedLessons = [...this.lessons];
+							this.sortedLessons = [...this.lessons];
+							this.searchedLessons = [...this.lessons];
+							// console.log("Lessons:");
+							// console.log(this.lessons);
+							this.showFetchSpinner = false;
+						}, 3000);
 					},
 
 					async createOrder(order) {
@@ -317,6 +326,7 @@
 						this.phone_num = "";
 						this.showCheckoutSpinner = false;
 						this.orderStatus = "none";
+						this.showFetchSpinner = false;
 					},
 
 					submitSearch() {
