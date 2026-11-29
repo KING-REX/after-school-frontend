@@ -284,9 +284,10 @@
 						this.categorizedCartItems.forEach(({ quantity, ...itemWithoutQuantity }) => {
 							// console.log("Item without quantity:");
 							// console.log(itemWithoutQuantity);
-							// console.log("Quantity:");
-							// console.log(quantity);
-							lessonsToBeEdited.push({ id: itemWithoutQuantity.id, slots_available: itemWithoutQuantity.slots_available - quantity });
+							// console.log("Item without quantity slots available:", itemWithoutQuantity.slots_available);
+							// console.log("Quantity:", quantity);
+							// console.log("Difference:", itemWithoutQuantity.slots_available - quantity);
+							lessonsToBeEdited.push({ id: itemWithoutQuantity.id, slots_available: itemWithoutQuantity.slots_available });
 						});
 
 						const editResponse = await fetch(BASE_URL + "/lessons", {
