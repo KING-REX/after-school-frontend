@@ -213,13 +213,13 @@
 
 				<aside v-else-if="showPage === 'order_submitted'">
 					<div v-if="orderStatus === 'success'" class="flex flex-col items-center gap-y-2">
-						<figure class="checked w-[30vw]">
+						<figure class="checked w-[22vw]">
 							<img src="images/order_submitted_icon.png" alt="Order Submitted Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order has been submitted!</span>
 					</div>
 					<div v-else-if="orderStatus === 'failure'" class="flex flex-col items-center gap-y-2">
-						<figure class="checked w-[30vw]">
+						<figure class="checked w-[22vw]">
 							<img src="images/order_failed.png" alt="Order Failed Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order could not be submitted!</span>
