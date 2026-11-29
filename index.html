@@ -501,13 +501,16 @@
 
 					canAddToCart(item) {
 						const categorizedItem = this.categorizedCartItems.find((cartItem) => cartItem.id === item.id);
+						// if (!categorizedItem) console.log("Categorized item not found for disabled condition: canAddToCart");
 						if (categorizedItem) {
-							return categorizedItem.quantity < categorizedItem.slots_available;
+							// console.log("Categorized item quantity:", categorizedItem.quantity, "| Slots available:", categorizedItem.slots_available);
+							return categorizedItem.slots_available > 0;
 						}
 						return false;
 					},
 
-					addToCart(lesson) {
+					addToCart(rawLesson) {
+						const { slots_available, ...lesson } = rawLesson;
 						this.cart.push(lesson);
 						//TODO: Convert to a backend function and then refetch
 						const modifyLessonFunction = (modifiedLesson) => {
@@ -517,12 +520,14 @@
 						this.lessons = this.lessons.map(modifyLessonFunction);
 						this.displayedLessons = this.displayedLessons.map(modifyLessonFunction);
 						this.searchedLessons = this.searchedLessons.map(modifyLessonFunction);
+						//
 					},
 
 					removeFromCart(lesson) {
 						// Remove one occurrence of the item
 						const modifyLessonFunction = (modifiedLesson) => {
 							if (modifiedLesson.id !== lesson.id) return modifiedLesson;
+							// console.log("Modified slots available:", modifiedLesson.slots_available);
 							return { ...modifiedLesson, slots_available: modifiedLesson.slots_available + 1 };
 						};
 						this.lessons = this.lessons.map(modifyLessonFunction);
@@ -530,7 +535,10 @@
 						this.searchedLessons = this.searchedLessons.map(modifyLessonFunction);
 
 						const indexToBeRemoved = this.cart.findIndex((cartItem) => cartItem.id === lesson.id);
+						// console.log("Index to be removed:", indexToBeRemoved);
 						this.cart.splice(indexToBeRemoved, 1);
+						// console.log("Cart after operation:");
+						// console.log(this.cart);
 						if (!this.cart.length && this.showPage === "checkout") {
 							this.showPage = "lesson";
 						}
@@ -618,7 +626,8 @@
 								const quantity = categorizedCart[existingIndex].quantity;
 								categorizedCart[existingIndex] = { ...categorizedCart[existingIndex], quantity: quantity + 1 };
 							} else {
-								categorizedCart.push({ ...item, quantity: 1 });
+								const equivalentLesson = this.lessons.find((lesson) => lesson.id === item.id);
+								categorizedCart.push({ ...item, quantity: 1, slots_available: equivalentLesson.slots_available });
 							}
 
 							// console.log("Categorized cart after iteration:");
