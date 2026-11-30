@@ -29,7 +29,7 @@
 					</span>
 				</button>
 			</nav>
-			<div id="container" class="flex-1 flex flex-col items-center gap-y-10 w-[80vw]">
+			<div id="container" class="flex-1 flex flex-col items-center gap-y-10 w-[80vw] pb-12">
 				<main v-if="showPage === 'lesson'" class="flex flex-col gap-y-8 w-[80vw]">
 					<section class="sticky top-20 flex flex-col gap-y-8 pt-15 pb-5 z-24 bg-white">
 						<div class="searchbar relative flex items-center gap-1">
@@ -623,11 +623,11 @@
 					},
 
 					handleImageLoaded(e) {
-						console.log(e.target.attributes);
+						// console.log(e.target.attributes);
 						const id = e.target.getAttribute("id");
 						this.imagesLoaded[id] = true;
 
-						console.log("Images loaded length:", Object.keys(this.imagesLoaded).length, "| Lessons length:", this.lessons.length);
+						// console.log("Images loaded length:", Object.keys(this.imagesLoaded).length, "| Lessons length:", this.lessons.length);
 
 						if (Object.keys(this.imagesLoaded).length === this.lessons.length) {
 							this.showFetchSpinner = false;
