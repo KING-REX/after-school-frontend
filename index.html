@@ -124,7 +124,7 @@
 					</div>
 				</main>
 
-				<aside v-else-if="showPage === 'checkout'" class="flex flex-col gap-y-8 w-[80vw]">
+				<aside v-else-if="showPage === 'checkout'" class="flex flex-col gap-y-8 w-[80vw] pt-12">
 					<h1 class="text-2xl font-semibold">Cart:</h1>
 
 					<div id="cart" class="flex flex-col gap-y-6">
@@ -221,13 +221,13 @@
 				</aside>
 
 				<aside v-else-if="showPage === 'order_submitted'">
-					<div v-if="orderStatus === 'success'" class="flex flex-col items-center gap-y-2">
+					<div v-if="orderStatus === 'success'" class="flex flex-col items-center gap-y-2 pt-12">
 						<figure class="checked w-[22vw]">
 							<img src="images/order_submitted_icon.png" alt="Order Submitted Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order has been submitted!</span>
 					</div>
-					<div v-else-if="orderStatus === 'failure'" class="flex flex-col items-center gap-y-2">
+					<div v-else-if="orderStatus === 'failure'" class="flex flex-col items-center gap-y-2 pt-12">
 						<figure class="checked w-[22vw]">
 							<img src="images/order_failed.png" alt="Order Failed Icon" class="w-full h-full" />
 						</figure>
@@ -642,22 +642,30 @@
 					// 	return new String(this.sortBy.charAt(0).toUpperCase() + this.sortBy.substring(1).toLowerCase());
 					// },
 					categorizedCartItems() {
+						// we're going to try and preserve order here even when the order changes in the cart for display purposes
 						const cart = [...this.cart];
 						const categorizedCart = [];
 
-						cart.forEach((item) => {
-							const existingIndex = categorizedCart.findIndex((lesson) => lesson.id === item.id);
-							if (existingIndex !== -1) {
-								const quantity = categorizedCart[existingIndex].quantity;
-								categorizedCart[existingIndex] = { ...categorizedCart[existingIndex], quantity: quantity + 1 };
-							} else {
-								const equivalentLesson = this.lessons.find((lesson) => lesson.id === item.id);
-								categorizedCart.push({ ...item, quantity: 1, slots_available: equivalentLesson.slots_available });
+						this.lessons.forEach((lesson) => {
+							const numberOfOccurrences = cart.filter((item) => item.id === lesson.id).length;
+							if (numberOfOccurrences > 0) {
+								categorizedCart.push({ ...lesson, quantity: numberOfOccurrences });
 							}
-
-							// console.log("Categorized cart after iteration:");
-							// console.log(categorizedCart);
 						});
+
+						// cart.forEach((item) => {
+						// 	const existingIndex = categorizedCart.findIndex((lesson) => lesson.id === item.id);
+						// 	if (existingIndex !== -1) {
+						// 		const quantity = categorizedCart[existingIndex].quantity;
+						// 		categorizedCart[existingIndex] = { ...categorizedCart[existingIndex], quantity: quantity + 1 };
+						// 	} else {
+						// 		const equivalentLesson = this.lessons.find((lesson) => lesson.id === item.id);
+						// 		categorizedCart.push({ ...item, quantity: 1, slots_available: equivalentLesson.slots_available });
+						// 	}
+
+						// 	// console.log("Categorized cart after iteration:");
+						// 	// console.log(categorizedCart);
+						// });
 
 						// console.log("Categorized cart items after it all:");
 						// console.log(categorizedCart);
