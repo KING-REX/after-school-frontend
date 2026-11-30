@@ -248,9 +248,9 @@
 						searchedLessons: [],
 						searchQuery: "",
 						cart: [],
-						sortDirection: "asc",
-						sortBy: "none",
-						sortByOptions: ["subject", "location", "price", "slot_availability"],
+						sortDirection: "asc", // possible values: "asc" | "desc"
+						sortBy: "none", // possible values: "none" | "subject" | "location" | "price" | "slots_available"
+						sortByOptions: ["subject", "location", "price", "slots_available"],
 						shouldShowFilterDropdown: false,
 						showPage: "lesson",
 						name: "",
@@ -356,7 +356,6 @@
 							return;
 						}
 
-						// TODO: Transform this to a backend function
 						console.log("Search query:", this.searchQuery);
 						const fetchedLessons = await this.fetchSearchedLessons();
 						console.log("Fetch searched lessons:");
