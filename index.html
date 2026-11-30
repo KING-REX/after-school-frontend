@@ -29,67 +29,70 @@
 					</span>
 				</button>
 			</nav>
-			<div id="container" class="flex-1 flex flex-col items-center gap-y-10 w-[80vw] py-12">
+			<div id="container" class="flex-1 flex flex-col items-center gap-y-10 w-[80vw]">
 				<main v-if="showPage === 'lesson'" class="flex flex-col gap-y-8 w-[80vw]">
-					<div class="searchbar relative flex items-center gap-1">
-						<label for="search-input" class="absolute left-5 top-1/2 -translate-y-1/2">
-							<i class="fa fa-search fa-lg"></i>
-						</label>
-						<input
-							type="text"
-							name="search"
-							v-model="searchQuery"
-							id="search-input"
-							placeholder="Search for lessons..."
-							@input="submitSearch"
-							class="search-input w-full h-full px-12 py-4 border-2 border-black outline-blue-600 rounded-4xl focus:outline-2" />
-						<button
-							class="clear-search absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer transition-color duration-300 hover:text-gray-500"
-							@click="clearSearch">
-							<i class="fa fa-times-circle fa-lg"></i>
-						</button>
-					</div>
+					<section class="sticky top-20 flex flex-col gap-y-8 pt-15 pb-5 z-24 bg-white">
+						<div class="searchbar relative flex items-center gap-1">
+							<label for="search-input" class="absolute left-5 top-1/2 -translate-y-1/2">
+								<i class="fa fa-search fa-lg"></i>
+							</label>
+							<input
+								type="text"
+								name="search"
+								v-model="searchQuery"
+								id="search-input"
+								placeholder="Search for lessons..."
+								@input="submitSearch"
+								class="search-input w-full h-full px-12 py-4 border-2 border-black outline-blue-600 rounded-4xl focus:outline-2" />
+							<button
+								class="clear-search absolute right-6 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer transition-color duration-300 hover:text-gray-500"
+								@click="clearSearch">
+								<i class="fa fa-times-circle fa-lg"></i>
+							</button>
+						</div>
 
-					<div class="filter-section flex gap-3 justify-end">
-						<div v-if="sortBy && sortBy !== 'none'" class="chosen-filter flex items-center px-4 py-2 rounded-4xl bg-blue-200">
-							<button class="relative w-4 h-4 text-2xl text-blue-600 leading-[.9] cursor-pointer" @click="clearFilter">
-								<span class="absolute -top-1 left-0">×</span>
-							</button>
-							<span class="ml-2 text-blue-600">{{ formatSortBy(sortBy) }}</span>
-						</div>
-						<div class="filter-container relative">
-							<button id="filter-btn" class="filter relative px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="toggleFilterDropdown">
-								<i class="fa fa-sliders"></i>
-								<span class="ml-2">Filter</span>
-							</button>
-							<div
-								id="filter-dropdown"
-								class="filter-dropdown absolute top-5/4 right-0 py-4 px-4 w-4/2 rounded-3xl shadow-md/70 bg-white z-20 text-left"
-								:class="{'hidden': !shouldShowFilterDropdown}">
-								<h3 class="mb-4 text-xl font-semibold">Filter By:</h3>
-								<ol>
-									<li
-										v-for="sortByOption of sortByOptions"
-										class="relative px-2 py-1 rounded-lg hover:bg-gray-400/50 border-l-7 cursor-pointer"
-										:class="{'border-l-blue-400': filterIsSelected(sortByOption), 'border-l-transparent': !filterIsSelected(sortByOption)}"
-										@click="() => selectFilter(sortByOption)">
-										{{ formatSortBy(sortByOption) }}
-									</li>
-								</ol>
+						<div class="filter-section flex gap-3 justify-end">
+							<div v-if="sortBy && sortBy !== 'none'" class="chosen-filter flex items-center px-4 py-2 rounded-4xl bg-blue-200">
+								<button class="relative w-4 h-4 text-2xl text-blue-600 leading-[.9] cursor-pointer" @click="clearFilter">
+									<span class="absolute -top-1 left-0">×</span>
+								</button>
+								<span class="ml-2 text-blue-600">{{ formatSortBy(sortBy) }}</span>
 							</div>
+							<div class="filter-container relative">
+								<button id="filter-btn" class="filter relative px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="toggleFilterDropdown">
+									<i class="fa fa-sliders"></i>
+									<span class="ml-2">Filter</span>
+								</button>
+								<div
+									id="filter-dropdown"
+									class="filter-dropdown absolute top-5/4 right-0 py-4 px-4 w-4/2 rounded-3xl shadow-md/70 bg-white z-20 text-left"
+									:class="{'hidden': !shouldShowFilterDropdown}">
+									<h3 class="mb-4 text-xl font-semibold">Filter By:</h3>
+									<ol>
+										<li
+											v-for="sortByOption of sortByOptions"
+											class="relative px-2 py-1 rounded-lg hover:bg-gray-400/50 border-l-7 cursor-pointer"
+											:class="{'border-l-blue-400': filterIsSelected(sortByOption), 'border-l-transparent': !filterIsSelected(sortByOption)}"
+											@click="() => selectFilter(sortByOption)">
+											{{ formatSortBy(sortByOption) }}
+										</li>
+									</ol>
+								</div>
+							</div>
+							<button class="sort px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="changeSortDirection">
+								<span class="text-sm">
+									<i :class="'fa fa-sort-amount-' + sortDirection"></i>
+								</span>
+								<span class="ml-2">{{ sortDirection === 'asc' ? 'Ascending' : 'Descending' }}</span>
+							</button>
 						</div>
-						<button class="sort px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="changeSortDirection">
-							<span class="text-sm">
-								<i :class="'fa fa-sort-amount-' + sortDirection"></i>
-							</span>
-							<span class="ml-2">{{ sortDirection === 'asc' ? 'Ascending' : 'Descending' }}</span>
-						</button>
-					</div>
+					</section>
+
 					<div>
 						<div v-if="showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
 							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
 						</div>
-						<div v-else class="lessons-container grid grid-cols-4 gap-4 rounded-xl" v-show="allImagesLoaded">
+						<div v-else class="lessons-container grid grid-cols-4 gap-4 px-5 rounded-xl" v-show="allImagesLoaded">
 							<div
 								v-for="lesson in displayedLessons"
 								class="lesson group relative top-0 flex flex-col w-fit rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
