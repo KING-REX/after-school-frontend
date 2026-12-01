@@ -220,14 +220,14 @@
 					</form>
 				</aside>
 
-				<aside v-else-if="showPage === 'order_submitted'">
-					<div v-if="orderStatus === 'success'" class="flex flex-col items-center gap-y-2 pt-12">
+				<aside v-else-if="showPage === 'order_submitted'" class="flex-1">
+					<div v-if="orderStatus === 'success'" class="flex flex-col justify-center items-center gap-y-2 h-full">
 						<figure class="checked w-[22vw]">
 							<img src="images/order_submitted_icon.png" alt="Order Submitted Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order has been submitted!</span>
 					</div>
-					<div v-else-if="orderStatus === 'failure'" class="flex flex-col items-center gap-y-2 pt-12">
+					<div v-else-if="orderStatus === 'failure'" class="flex flex-col justify-center items-center gap-y-2 h-full">
 						<figure class="checked w-[22vw]">
 							<img src="images/order_failed.png" alt="Order Failed Icon" class="w-full h-full" />
 						</figure>
@@ -256,7 +256,7 @@
 						sortBy: "none", // possible values: "none" | "subject" | "location" | "price" | "slots_available"
 						sortByOptions: ["subject", "location", "price", "slots_available"],
 						shouldShowFilterDropdown: false,
-						showPage: "lesson",
+						showPage: "lesson", // possible values: "lesson" | "checkout" | "order_submitted"
 						name: "",
 						phone_num: "",
 						showCheckoutSpinner: false,
