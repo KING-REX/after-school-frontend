@@ -9,7 +9,7 @@
 		<title>After Lessons</title>
 	</head>
 	<body>
-		<div id="app" class="flex flex-col items-center h-[100vh] py-1/20">
+		<div id="app" class="flex flex-col items-center min-h-[100vh] py-1/20">
 			<nav class="sticky top-0 flex items-center justify-between px-8 py-6 w-full rounded-xl bg-white shadow-md/30 z-25">
 				<h1 class="text-3xl font-bold text-blue-600 text-center">{{ message }}</h1>
 				<button
@@ -95,8 +95,8 @@
 						<div v-else class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl" v-show="allImagesLoaded">
 							<div
 								v-for="lesson in displayedLessons"
-								class="lesson group relative top-0 flex flex-col w-fit rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
-								<div class="top bg-cyan-500 h-full">
+								class="lesson group relative top-0 flex flex-col w-full rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
+								<div class="top bg-cyan-500 h-70 w-full">
 									<figure class="image relative w-full h-full overflow-hidden before:absolute before:inset-0 before:bg-black/35 before:z-10">
 										<img
 											:src="lesson.image.url"
@@ -114,6 +114,12 @@
 												<i class="fa fa-map-marker"></i>
 											</span>
 											<p>{{ lesson.location }}</p>
+										</div>
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-user"></i>
+											</span>
+											<p>{{ teacherDisplayName(lesson.teacherId) }}</p>
 										</div>
 										<div class="flex gap-3 items-center text-gray-500 font-semibold">
 											<span class="flex justify-center w-2">
@@ -316,6 +322,8 @@
 						// console.log("Lessons:");
 						// console.log(this.lessons);
 						this.teachers = fetchedTeachers;
+						// console.log("Teachers:");
+						// console.log(this.teachers);
 						setTimeout(async () => {
 							this.showFetchSpinner = false;
 						}, 3000);
@@ -708,6 +716,12 @@
 
 						// console.log("Images loaded:");
 						// console.log(this.imagesLoaded);
+					},
+
+					teacherDisplayName(teacherId) {
+						const teacher = this.teachers.find((teacher) => teacher.id === teacherId);
+						if (!teacher) return "Unknown Teacher";
+						return teacher.first_name + " " + teacher.last_name;
 					},
 				},
 				computed: {
