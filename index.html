@@ -197,9 +197,30 @@
 							</div>
 							<div class="right flex justify-between items-center px-4 py-2 w-9/10">
 								<div class="details flex flex-col">
-									<h1 class="font-semibold text-lg">{{ item.subject }}</h1>
+									<h1 class="font-semibold text-xl">{{ item.subject }}</h1>
+									<div class="flex flex-col">
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-map-marker"></i>
+											</span>
+											<p>{{ item.location }}</p>
+										</div>
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-user"></i>
+											</span>
+											<p>{{ teacherDisplayName(item.teacherId) }}</p>
+										</div>
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-tag"></i>
+											</span>
+											<p>${{ item.price }}</p>
+										</div>
+										<!-- <h1 class="font-semibold text-lg">{{ item.subject }}</h1>
 									<span>{{ item.location }}</span>
-									<span>${{ item.price }}</span>
+									<span>${{ item.price }}</span> -->
+									</div>
 								</div>
 								<div class="action-container flex gap-8">
 									<div class="quantity-container flex gap-4">
@@ -278,15 +299,15 @@
 					</form>
 				</aside>
 
-				<aside v-else-if="showPage === 'order_submitted'" class="flex-1">
+				<aside v-else-if="showPage === 'order_submitted'" class="flex-1 flex items-center">
 					<div v-if="orderStatus === 'success'" class="flex flex-col justify-center items-center gap-y-2 h-full">
-						<figure class="checked w-[22vw]">
+						<figure class="checked w-[18vw]">
 							<img src="images/order_submitted_icon.png" alt="Order Submitted Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order has been submitted!</span>
 					</div>
 					<div v-else-if="orderStatus === 'failure'" class="flex flex-col justify-center items-center gap-y-2 h-full">
-						<figure class="checked w-[22vw]">
+						<figure class="checked w-[18vw]">
 							<img src="images/order_failed.png" alt="Order Failed Icon" class="w-full h-full" />
 						</figure>
 						<span class="content text-lg text-gray-500 font-semibold italic">Your order could not be submitted!</span>
