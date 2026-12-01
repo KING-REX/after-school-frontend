@@ -51,29 +51,29 @@
 							</button>
 						</div>
 
-						<div class="filter-section flex gap-3 justify-end">
-							<div v-if="sortBy && sortBy !== 'none'" class="chosen-filter flex items-center px-4 py-2 rounded-4xl bg-blue-200">
-								<button class="relative w-4 h-4 text-2xl text-blue-600 leading-[.9] cursor-pointer" @click="clearFilter">
+						<div class="sort-section flex gap-3 justify-end">
+							<div v-if="sortBy && sortBy !== 'none'" class="chosen-sort flex items-center px-4 py-2 rounded-4xl bg-blue-200">
+								<button class="relative w-4 h-4 text-2xl text-blue-600 leading-[.9] cursor-pointer" @click="clearSort">
 									<span class="absolute -top-1 left-0">×</span>
 								</button>
 								<span class="ml-2 text-blue-600">{{ formatSortBy(sortBy) }}</span>
 							</div>
-							<div class="filter-container relative">
-								<button id="filter-btn" class="filter relative px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="toggleFilterDropdown">
-									<i class="fa fa-sliders"></i>
-									<span class="ml-2">Filter</span>
+							<div class="sort-container relative">
+								<button id="sort-btn" class="sort relative px-4 py-2 bg-gray-200 rounded-sm cursor-pointer" @click="toggleSortDropdown">
+									<i class="fa fa-sort"></i>
+									<span class="ml-2">Sort</span>
 								</button>
 								<div
-									id="filter-dropdown"
-									class="filter-dropdown absolute top-5/4 right-0 py-4 px-4 w-4/2 rounded-3xl shadow-md/70 bg-white z-20 text-left"
-									:class="{'hidden': !shouldShowFilterDropdown}">
-									<h3 class="mb-4 text-xl font-semibold">Filter By:</h3>
+									id="sort-dropdown"
+									class="sort-dropdown absolute top-5/4 right-0 py-4 px-4 min-w-7/3 rounded-3xl shadow-md/70 bg-white z-20 text-left"
+									:class="{'hidden': !shouldShowSortDropdown}">
+									<h3 class="mb-4 text-xl font-semibold">Sort By:</h3>
 									<ol>
 										<li
 											v-for="sortByOption of sortByOptions"
 											class="relative px-2 py-1 rounded-lg hover:bg-gray-400/50 border-l-7 cursor-pointer"
-											:class="{'border-l-blue-400': filterIsSelected(sortByOption), 'border-l-transparent': !filterIsSelected(sortByOption)}"
-											@click="() => selectFilter(sortByOption)">
+											:class="{'border-l-blue-400': sortIsSelected(sortByOption), 'border-l-transparent': !sortIsSelected(sortByOption)}"
+											@click="() => selectSortOption(sortByOption)">
 											{{ formatSortBy(sortByOption) }}
 										</li>
 									</ol>
@@ -278,7 +278,7 @@
 						sortDirection: "asc", // possible values: "asc" | "desc"
 						sortBy: "none", // possible values: "none" | "subject" | "location" | "price" | "slots_available"
 						sortByOptions: ["subject", "location", "price", "slots_available"],
-						shouldShowFilterDropdown: false,
+						shouldShowSortDropdown: false,
 						showPage: "lesson", // possible values: "lesson" | "checkout" | "order_submitted"
 						name: "",
 						phone_num: "",
@@ -384,7 +384,7 @@
 						this.searchQuery = "";
 						this.cart = [];
 						this.categorizedCart = new Map();
-						this.shouldShowFilterDropdown = false;
+						this.shouldShowSortDropdown = false;
 						// this.showPage = "lesson"; // so we don't return to the lesson page while the lessons are still fetching
 						this.name = "";
 						this.phone_num = "";
@@ -414,10 +414,10 @@
 
 					sortLessons() {
 						// console.log("Within sort lessons method...");
-						const filterOption = this.sortBy;
+						const sortOption = this.sortBy;
 
-						if (filterOption === "none") {
-							// console.log("Filter option is none...");
+						if (sortOption === "none") {
+							// console.log("Sort option is none...");
 							this.sortedLessons = [...this.searchedLessons];
 							this.displayedLessons = [...this.searchedLessons];
 							// this.submitSearch();
@@ -430,8 +430,8 @@
 						const sortedLessons = lessons.sort((lessonA, lessonB) => {
 							let isLess, isGreater, isEqual;
 
-							if (lessonA[filterOption] < lessonB[filterOption]) isLess = true;
-							else if (lessonA[filterOption] > lessonB[filterOption]) isGreater = true;
+							if (lessonA[sortOption] < lessonB[sortOption]) isLess = true;
+							else if (lessonA[sortOption] > lessonB[sortOption]) isGreater = true;
 							else isEqual = true;
 
 							if (direction === "asc") {
@@ -454,8 +454,8 @@
 						this.submitSearch();
 					},
 
-					clearFilter() {
-						// console.log("Clearing filter");
+					clearSort() {
+						// console.log("Clearing sort");
 						this.sortBy = "none";
 						this.sortLessons();
 					},
@@ -471,25 +471,25 @@
 						this.sortLessons();
 					},
 
-					toggleFilterDropdown() {
-						if (this.shouldShowFilterDropdown) this.hideFilterDropdown();
-						else this.showFilterDropdown();
+					toggleSortDropdown() {
+						if (this.shouldShowSortDropdown) this.hideSortDropdown();
+						else this.showSortDropdown();
 					},
 
-					showFilterDropdown() {
-						// console.log("Printing from showFilterDropdown...");
-						this.shouldShowFilterDropdown = true;
-						document.body.addEventListener("click", this.filterEventListener);
+					showSortDropdown() {
+						// console.log("Printing from showSortDropdown...");
+						this.shouldShowSortDropdown = true;
+						document.body.addEventListener("click", this.sortEventListener);
 					},
 
-					hideFilterDropdown() {
-						// console.log("Printing from hideFilterDropdown...");
-						this.shouldShowFilterDropdown = false;
-						document.body.removeEventListener("click", this.filterEventListener);
+					hideSortDropdown() {
+						// console.log("Printing from hideSortDropdown...");
+						this.shouldShowSortDropdown = false;
+						document.body.removeEventListener("click", this.sortEventListener);
 					},
 
-					filterEventListener(event) {
-						// console.log("In filter event listener...");
+					sortEventListener(event) {
+						// console.log("In sort event listener...");
 						const isDescendant = (parent, child) => {
 							var node = child.parentNode;
 							while (node != null) {
@@ -502,37 +502,37 @@
 						const target = event.target;
 						// console.log(target);
 						// console.log(target.parentNode);
-						const filterBtn = document.getElementById("filter-btn");
-						const filterDropdown = document.getElementById("filter-dropdown");
-						// console.log(filterDropdown);
-						// console.log("Filter dropdown is equal to target:", target === filterDropdown);
-						// console.log("Filter dropdown has target:", isDescendant(filterDropdown, target));
-						// console.log("Filter dropdown has target 2:", filterDropdown.contains(target));
+						const sortBtn = document.getElementById("sort-btn");
+						const sortDropdown = document.getElementById("sort-dropdown");
+						// console.log(sortDropdown);
+						// console.log("Sort dropdown is equal to target:", target === sortDropdown);
+						// console.log("Sort dropdown has target:", isDescendant(sortDropdown, target));
+						// console.log("Sort dropdown has target 2:", sortDropdown.contains(target));
 
-						const belongsToFilterDropdown = filterDropdown === target || isDescendant(filterDropdown, target);
-						const belongsToFilterButton = filterBtn === target || isDescendant(filterBtn, target);
+						const belongsToSortDropdown = sortDropdown === target || isDescendant(sortDropdown, target);
+						const belongsToSortButton = sortBtn === target || isDescendant(sortBtn, target);
 
-						if (belongsToFilterButton) return;
+						if (belongsToSortButton) return;
 
-						if (!belongsToFilterDropdown) {
-							this.hideFilterDropdown();
+						if (!belongsToSortDropdown) {
+							this.hideSortDropdown();
 						}
 					},
 
-					filterIsSelected(sortByOption) {
+					sortIsSelected(sortByOption) {
 						// console.log("Sort by option:", sortByOption);
 						// console.log("Sort by:", this.sortBy);
 						// console.log();
 						return sortByOption === this.sortBy;
 					},
 
-					selectFilter(sortByOption) {
+					selectSortOption(sortByOption) {
 						// console.log("Sort by option:", sortByOption);
 						// console.log("Sort by:", this.sortBy);
 						// console.log("Sort by option == sortby:", sortByOption === this.sortBy);
 						if (sortByOption === this.sortBy) {
-							this.clearFilter();
-							// console.log("Sort by after clearing filter:", this.sortBy);
+							this.clearSort();
+							// console.log("Sort by after clearing sort:", this.sortBy);
 							return;
 						}
 						this.sortBy = sortByOption;
