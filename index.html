@@ -118,56 +118,65 @@
 						<div v-if="showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
 							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
 						</div>
-						<div v-else class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl" v-show="allImagesLoaded">
+						<div v-else>
 							<div
-								v-for="lesson in displayedLessons"
-								class="lesson group relative top-0 flex flex-col w-full rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
-								<div class="top bg-cyan-500 h-70 w-full">
-									<figure class="image relative w-full h-full overflow-hidden before:absolute before:inset-0 before:bg-black/35 before:z-10">
-										<img
-											:src="lesson.image.url"
-											:alt="lesson.image.alt"
-											:id="lesson.id"
-											@load="handleImageLoaded"
-											class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
-									</figure>
-								</div>
-								<div class="bottom relative flex flex-col gap-2 px-5 py-5">
-									<h1 class="text-xl font-semibold">{{ lesson.subject }}</h1>
-									<div class="flex flex-col gap-1">
-										<div class="flex gap-3 items-center text-gray-500 font-semibold">
-											<span class="flex justify-center w-2">
-												<i class="fa fa-map-marker"></i>
-											</span>
-											<p>{{ lesson.location }}</p>
-										</div>
-										<div class="flex gap-3 items-center text-gray-500 font-semibold">
-											<span class="flex justify-center w-2">
-												<i class="fa fa-user"></i>
-											</span>
-											<p>{{ teacherDisplayName(lesson.teacherId) }}</p>
-										</div>
-										<div class="flex gap-3 items-center text-gray-500 font-semibold">
-											<span class="flex justify-center w-2">
-												<i class="fa fa-tag"></i>
-											</span>
-											<p>${{ lesson.price }}</p>
-										</div>
-										<div class="flex gap-3 items-center text-gray-500 font-semibold">
-											<span class="flex justify-center w-2">
-												<i class="fa fa-ticket"></i>
-											</span>
-											<p>{{ lesson.slots_available }} spaces left</p>
-										</div>
+								v-if="displayedLessons.length"
+								class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl"
+								v-show="allImagesLoaded">
+								<div
+									v-for="lesson in displayedLessons"
+									class="lesson group relative top-0 flex flex-col w-full rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
+									<div class="top bg-cyan-500 h-70 w-full">
+										<figure
+											class="image relative w-full h-full overflow-hidden before:absolute before:inset-0 before:bg-black/35 before:z-10">
+											<img
+												:src="lesson.image.url"
+												:alt="lesson.image.alt"
+												:id="lesson.id"
+												@load="handleImageLoaded"
+												class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110" />
+										</figure>
 									</div>
-									<button
-										class="add-to-cart absolute bottom-4 right-4 px-3 py-2 border cursor-pointer rounded-lg duration-150 hover:border-blue-600 hover:bg-blue-600 hover:text-white disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
-										:disabled="lesson.slots_available <= 0"
-										@click="addToCart(lesson)">
-										<i class="fa fa-cart-plus fa-lg"></i>
-									</button>
-									<!-- <p>{{ lesson.price }}</p> -->
+									<div class="bottom relative flex flex-col gap-2 px-5 py-5">
+										<h1 class="text-xl font-semibold">{{ lesson.subject }}</h1>
+										<div class="flex flex-col gap-1">
+											<div class="flex gap-3 items-center text-gray-500 font-semibold">
+												<span class="flex justify-center w-2">
+													<i class="fa fa-map-marker"></i>
+												</span>
+												<p>{{ lesson.location }}</p>
+											</div>
+											<div class="flex gap-3 items-center text-gray-500 font-semibold">
+												<span class="flex justify-center w-2">
+													<i class="fa fa-user"></i>
+												</span>
+												<p>{{ teacherDisplayName(lesson.teacherId) }}</p>
+											</div>
+											<div class="flex gap-3 items-center text-gray-500 font-semibold">
+												<span class="flex justify-center w-2">
+													<i class="fa fa-tag"></i>
+												</span>
+												<p>${{ lesson.price }}</p>
+											</div>
+											<div class="flex gap-3 items-center text-gray-500 font-semibold">
+												<span class="flex justify-center w-2">
+													<i class="fa fa-ticket"></i>
+												</span>
+												<p>{{ lesson.slots_available }} spaces left</p>
+											</div>
+										</div>
+										<button
+											class="add-to-cart absolute bottom-4 right-4 px-3 py-2 border cursor-pointer rounded-lg duration-150 hover:border-blue-600 hover:bg-blue-600 hover:text-white disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
+											:disabled="lesson.slots_available <= 0"
+											@click="addToCart(lesson)">
+											<i class="fa fa-cart-plus fa-lg"></i>
+										</button>
+										<!-- <p>{{ lesson.price }}</p> -->
+									</div>
 								</div>
+							</div>
+							<div v-else-if="!displayedLessons.length" class="flex flex-1 w-full justify-center pt-25">
+								<p class="text-xl font-semibold text-gray-500 italic">No lessons found, please try again later!</p>
 							</div>
 						</div>
 					</div>
@@ -353,14 +362,24 @@
 				methods: {
 					async fetchLessons() {
 						const response = await fetch(BASE_URL + "/lessons", { method: "GET" });
-						const fetchedLessons = await response.json();
-						return fetchedLessons;
+						try {
+							const fetchedLessons = await response.json();
+							return fetchedLessons;
+						} catch (error) {
+							console.error(error);
+							return [];
+						}
 					},
 
 					async fetchTeachers() {
 						const response = await fetch(BASE_URL + "/teachers", { method: "GET" });
-						const fetchedTeachers = await response.json();
-						return fetchedTeachers;
+						try {
+							const fetchedTeachers = await response.json();
+							return fetchedTeachers;
+						} catch (error) {
+							console.error(error);
+							return [];
+						}
 					},
 
 					async fetchData() {
@@ -394,7 +413,12 @@
 					async fetchSearchedLessons() {
 						this.showFetchSpinner = true;
 						const response = await fetch(BASE_URL + "/lessons/search?q=" + this.searchQuery, { method: "GET" });
-						const fetchedLessons = await response.json();
+						let fetchedLessons = [];
+						try {
+							fetchedLessons = await response.json();
+						} catch (error) {
+							console.error(error);
+						}
 						console.log("Fetched lessons:");
 						console.log(fetchedLessons);
 						setTimeout(() => {
