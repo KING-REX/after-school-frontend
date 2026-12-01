@@ -696,8 +696,10 @@
 					},
 
 					slotsPurchasedPerLesson() {
-						const cart = this.categorizedCart.values();
-						const slotsPurchasedPerLesson = cart.map((cartItem) => ({ id: cartItem.id, slots_purchased: cartItem.quantity }));
+						const slotsPurchasedPerLesson = Array.from(this.categorizedCart.values()).map((cartItem) => ({
+							id: cartItem.id,
+							slots_purchased: cartItem.quantity,
+						}));
 						// console.log("Slots purchased per lesson:");
 						// console.log(slotsPurchasedPerLesson);
 						return slotsPurchasedPerLesson;
