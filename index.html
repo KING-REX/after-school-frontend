@@ -85,6 +85,32 @@
 								</span>
 								<span class="ml-2">{{ sortDirection === 'asc' ? 'Ascending' : 'Descending' }}</span>
 							</button>
+							<!--  -->
+							<div class="teacher-dropdown-container relative">
+								<button
+									id="teacher-dropdown-btn"
+									class="teacher-filter relative px-4 py-2 bg-gray-200 rounded-sm cursor-pointer"
+									@click="toggleTeacherDropdown">
+									<span>{{ displaySelectedTeacher }}</span>
+									<i class="fa fa-caret-down ml-2"></i>
+								</button>
+								<div
+									id="teacher-dropdown"
+									class="teacher-dropdown absolute top-5/4 right-0 py-4 px-4 min-w-3/2 rounded-3xl shadow-md/70 bg-white z-20 text-left"
+									:class="{'hidden': !shouldShowTeacherDropdown}">
+									<h3 class="mb-4 text-xl font-semibold">Filter By:</h3>
+									<ol>
+										<li
+											v-for="teacherOption of teacherOptions"
+											class="relative px-2 py-1 rounded-lg hover:bg-gray-400/50 border-l-7 cursor-pointer"
+											:class="{'border-l-blue-400': teacherIsSelected(teacherOption), 'border-l-transparent': !teacherIsSelected(teacherOption)}"
+											@click="() => selectTeacherOption(teacherOption)">
+											{{ formatTeacherOption(teacherOption) }}
+										</li>
+									</ol>
+								</div>
+							</div>
+							<!--  -->
 						</div>
 					</section>
 
@@ -260,9 +286,41 @@
 			</div>
 		</div>
 
+		<!-- <script src="./helpers.js"></script> -->
 		<script>
 			const { createApp } = Vue;
 			const BASE_URL = "http://localhost:3000";
+
+			function dropdownEventListener(event, buttonId, dropdownId, hideDropdownCallback) {
+				// console.log("In sort event listener...");
+				const isDescendant = (parent, child) => {
+					var node = child.parentNode;
+					while (node != null) {
+						if (node === parent) return true;
+						node = node.parentNode;
+					}
+					return false;
+				};
+
+				const target = event.target;
+				// console.log(target);
+				// console.log(target.parentNode);
+				const btn = document.getElementById(buttonId);
+				const dropdown = document.getElementById(dropdownId);
+				// console.log(sortDropdown);
+				// console.log("Sort dropdown is equal to target:", target === sortDropdown);
+				// console.log("Sort dropdown has target:", isDescendant(sortDropdown, target));
+				// console.log("Sort dropdown has target 2:", sortDropdown.contains(target));
+
+				const belongsToDropdown = dropdown === target || isDescendant(dropdown, target);
+				const belongsToButton = btn === target || isDescendant(btn, target);
+
+				if (belongsToButton) return;
+
+				if (!belongsToDropdown) {
+					hideDropdownCallback();
+				}
+			}
 
 			const app = createApp({
 				data() {
@@ -270,6 +328,7 @@
 						message: "Welcome to After Lessons App!",
 						lessons: [],
 						displayedLessons: [],
+						filteredLessons: [],
 						sortedLessons: [],
 						searchedLessons: [],
 						searchQuery: "",
@@ -287,6 +346,8 @@
 						showFetchSpinner: false,
 						imagesLoaded: {},
 						teachers: [],
+						selectedTeacherId: null,
+						shouldShowTeacherDropdown: false,
 					};
 				},
 				methods: {
@@ -317,6 +378,7 @@
 							return { ...lesson, image: { ...lesson.image, url: BASE_URL + lesson.image.url } };
 						});
 						this.displayedLessons = [...this.lessons];
+						this.filteredLessons = [...this.lessons];
 						this.sortedLessons = [...this.lessons];
 						this.searchedLessons = [...this.lessons];
 						// console.log("Lessons:");
@@ -379,19 +441,21 @@
 					reset() {
 						this.lessons = [];
 						this.displayedLessons = [];
+						this.filteredLessons = [];
 						this.sortedLessons = [];
 						this.searchedLessons = [];
 						this.searchQuery = "";
 						this.cart = [];
 						this.categorizedCart = new Map();
 						this.shouldShowSortDropdown = false;
-						// this.showPage = "lesson"; // so we don't return to the lesson page while the lessons are still fetching
+						// this.showPage = "lesson"; // commented out so we don't return to the lesson page while the lessons are still fetching
 						this.name = "";
 						this.phone_num = "";
 						this.showCheckoutSpinner = false;
 						this.orderStatus = "none";
 						this.showFetchSpinner = false;
 						this.teachers = [];
+						this.shouldShowTeacherDropdown = false;
 					},
 
 					async submitSearch() {
@@ -420,7 +484,7 @@
 							// console.log("Sort option is none...");
 							this.sortedLessons = [...this.searchedLessons];
 							this.displayedLessons = [...this.searchedLessons];
-							// this.submitSearch();
+							this.filterLessonsBySelectedTeacher();
 							// console.log(this.displayedLessons);
 							return;
 						}
@@ -445,8 +509,27 @@
 							}
 						});
 
-						this.sortedLessons = sortedLessons;
-						this.displayedLessons = sortedLessons;
+						this.sortedLessons = [...sortedLessons];
+						this.displayedLessons = [...sortedLessons];
+						this.filterLessonsBySelectedTeacher();
+					},
+
+					filterLessonsBySelectedTeacher() {
+						const selectedTeacherId = this.selectedTeacherId;
+
+						if (!selectedTeacherId) {
+							this.filteredLessons = [...this.sortedLessons];
+							this.displayedLessons = [...this.sortedLessons];
+							return;
+						}
+
+						const lessons = [...this.sortedLessons]; //so we can filter already sorted lessons
+						const filteredLessons = lessons.filter((lesson) => {
+							return lesson.teacherId === selectedTeacherId;
+						});
+
+						this.filteredLessons = [...filteredLessons];
+						this.displayedLessons = [...filteredLessons];
 					},
 
 					clearSearch() {
@@ -458,6 +541,11 @@
 						// console.log("Clearing sort");
 						this.sortBy = "none";
 						this.sortLessons();
+					},
+
+					clearTeacherFilter() {
+						this.selectedTeacherId = null;
+						this.filterLessonsBySelectedTeacher();
 					},
 
 					changeSortDirection() {
@@ -473,7 +561,10 @@
 
 					toggleSortDropdown() {
 						if (this.shouldShowSortDropdown) this.hideSortDropdown();
-						else this.showSortDropdown();
+						else {
+							this.hideTeacherDropdown();
+							this.showSortDropdown();
+						}
 					},
 
 					showSortDropdown() {
@@ -489,34 +580,7 @@
 					},
 
 					sortEventListener(event) {
-						// console.log("In sort event listener...");
-						const isDescendant = (parent, child) => {
-							var node = child.parentNode;
-							while (node != null) {
-								if (node === parent) return true;
-								node = node.parentNode;
-							}
-							return false;
-						};
-
-						const target = event.target;
-						// console.log(target);
-						// console.log(target.parentNode);
-						const sortBtn = document.getElementById("sort-btn");
-						const sortDropdown = document.getElementById("sort-dropdown");
-						// console.log(sortDropdown);
-						// console.log("Sort dropdown is equal to target:", target === sortDropdown);
-						// console.log("Sort dropdown has target:", isDescendant(sortDropdown, target));
-						// console.log("Sort dropdown has target 2:", sortDropdown.contains(target));
-
-						const belongsToSortDropdown = sortDropdown === target || isDescendant(sortDropdown, target);
-						const belongsToSortButton = sortBtn === target || isDescendant(sortBtn, target);
-
-						if (belongsToSortButton) return;
-
-						if (!belongsToSortDropdown) {
-							this.hideSortDropdown();
-						}
+						dropdownEventListener(event, "sort-btn", "sort-dropdown", this.hideSortDropdown);
 					},
 
 					sortIsSelected(sortByOption) {
@@ -551,6 +615,60 @@
 							.join(" ");
 						// console.log("Sort by after:", sortByModified);
 						return sortByModified;
+					},
+
+					toggleTeacherDropdown() {
+						if (this.shouldShowTeacherDropdown) this.hideTeacherDropdown();
+						else {
+							this.hideSortDropdown();
+							this.showTeacherDropdown();
+						}
+					},
+
+					showTeacherDropdown() {
+						// console.log("Printing from showSortDropdown...");
+						this.shouldShowTeacherDropdown = true;
+						document.body.addEventListener("click", this.teacherDropdownEventListener);
+					},
+
+					hideTeacherDropdown() {
+						// console.log("Printing from hideSortDropdown...");
+						this.shouldShowTeacherDropdown = false;
+						document.body.removeEventListener("click", this.teacherDropdownEventListener);
+					},
+
+					teacherDropdownEventListener(event) {
+						dropdownEventListener(event, "teacher-dropdown-btn", "teacher-dropdown", this.hideTeacherDropdown);
+					},
+
+					teacherIsSelected(teacherOption) {
+						if (typeof teacherOption === "string") {
+							// i.e. teacher option is "All Teachers"
+							return this.selectedTeacherId === null;
+						} else if (typeof teacherOption === "number") {
+							// i.e. teacher option is an actual teacher id
+							return this.selectedTeacherId === teacherOption;
+						}
+					},
+
+					selectTeacherOption(teacherOption) {
+						if (typeof teacherOption === "string") {
+							// i.e. teacher option is "All Teachers"
+							// console.log("Teacher option is all teachers...");
+							this.selectedTeacherId = null;
+						} else if (typeof teacherOption === "number") {
+							// i.e. teacher option is an actual teacher id
+							// console.log("Teacher option is an actual teacher id...");
+							this.selectedTeacherId = teacherOption;
+						}
+
+						this.filterLessonsBySelectedTeacher();
+						this.hideTeacherDropdown();
+					},
+
+					formatTeacherOption(teacherOption) {
+						if (typeof teacherOption === "string") return teacherOption;
+						else if (typeof teacherOption === "number") return this.teacherDisplayName(teacherOption);
 					},
 
 					canAddToCart(item) {
@@ -764,6 +882,15 @@
 
 					allImagesLoaded() {
 						return Object.keys(this.imagesLoaded).length === this.lessons.length;
+					},
+
+					teacherOptions() {
+						const teacherIdArray = this.teachers.map((teacher) => teacher.id);
+						return ["All Teachers", ...teacherIdArray];
+					},
+
+					displaySelectedTeacher() {
+						return this.selectedTeacherId ? this.teacherDisplayName(this.selectedTeacherId) : "All Teachers";
 					},
 				},
 				created() {
