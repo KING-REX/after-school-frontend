@@ -92,7 +92,7 @@
 						<div v-if="showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
 							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
 						</div>
-						<div v-else class="lessons-container grid grid-cols-4 gap-4 px-5 rounded-xl" v-show="allImagesLoaded">
+						<div v-else class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl" v-show="allImagesLoaded">
 							<div
 								v-for="lesson in displayedLessons"
 								class="lesson group relative top-0 flex flex-col w-fit rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
@@ -108,9 +108,26 @@
 								</div>
 								<div class="bottom relative flex flex-col gap-2 px-5 py-5">
 									<h1 class="text-xl font-semibold">{{ lesson.subject }}</h1>
-									<p>{{ lesson.location }}</p>
-									<p>${{ lesson.price }}</p>
-									<p>{{ lesson.slots_available }} slots left</p>
+									<div class="flex flex-col gap-1">
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-map-marker"></i>
+											</span>
+											<p>{{ lesson.location }}</p>
+										</div>
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-tag"></i>
+											</span>
+											<p>${{ lesson.price }}</p>
+										</div>
+										<div class="flex gap-3 items-center text-gray-500 font-semibold">
+											<span class="flex justify-center w-2">
+												<i class="fa fa-ticket"></i>
+											</span>
+											<p>{{ lesson.slots_available }} spaces left</p>
+										</div>
+									</div>
 									<button
 										class="add-to-cart absolute bottom-4 right-4 px-3 py-2 border cursor-pointer rounded-lg duration-150 hover:border-blue-600 hover:bg-blue-600 hover:text-white disabled:bg-gray-400 disabled:border-transparent disabled:text-black disabled:cursor-default"
 										:disabled="lesson.slots_available <= 0"
