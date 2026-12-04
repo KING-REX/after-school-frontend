@@ -115,14 +115,11 @@
 					</section>
 
 					<div>
-						<div v-if="showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
+						<div v-show="!allImagesLoaded" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
 							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
 						</div>
-						<div v-else>
-							<div
-								v-if="displayedLessons.length"
-								class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl"
-								v-show="allImagesLoaded">
+						<div v-show="allImagesLoaded">
+							<div v-if="displayedLessons.length" class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl">
 								<div
 									v-for="lesson in displayedLessons"
 									class="lesson group relative top-0 flex flex-col w-full rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
@@ -428,7 +425,7 @@
 						// console.log(this.teachers);
 						setTimeout(async () => {
 							this.showFetchSpinner = false;
-						}, 3000);
+						}, 1);
 					},
 
 					async fetchSearchedLessons() {
@@ -444,7 +441,7 @@
 						console.log(fetchedLessons);
 						setTimeout(() => {
 							this.showFetchSpinner = false;
-						}, 1000);
+						}, 1);
 						return fetchedLessons.map((lesson) => {
 							return { ...lesson, image: { ...lesson.image, url: BASE_URL + lesson.image.url } };
 						});
@@ -843,9 +840,9 @@
 								await this.fetchData();
 								this.submitSearch(); // to search and sort newly fetched lessons based on existing search and sort params
 								this.showPage = "lesson";
-							}, 3000);
+							}, 1);
 							// alert("Hahaha, checking out cart now...");
-						}, 3000);
+						}, 1);
 					},
 
 					toggleCheckoutPage() {
