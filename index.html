@@ -115,11 +115,14 @@
 					</section>
 
 					<div>
-						<div v-show="!allImagesLoaded" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
+						<div v-if="!allImagesLoaded || showFetchSpinner" class="flex justify-center items-center pt-20 text-gray-600 text-5xl">
 							<i class="fa fa-circle-o-notch fa-spin fa-5x"></i>
 						</div>
-						<div v-show="allImagesLoaded">
-							<div v-if="displayedLessons.length" class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl">
+						<div v-if="!showFetchSpinner" v-show="allImagesLoaded">
+							<div
+								v-if="displayedLessons.length"
+								class="lessons-container grid grid-cols-4 lg:grid-cols-5 gap-4 px-5 rounded-xl"
+								v-show="allImagesLoaded">
 								<div
 									v-for="lesson in displayedLessons"
 									class="lesson group relative top-0 flex flex-col w-full rounded-xl overflow-hidden shadow-lg/30 transition-[top] duration-300 ease-in-out hover:-top-0">
